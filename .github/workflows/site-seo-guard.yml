@@ -22,10 +22,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Detect site root
+        id: root
+        run: |
+          if [ -f "public_html/index.html" ]; then
+            echo "rel=public_html" >> "$GITHUB_OUTPUT"
+            echo "abs=$GITHUB_WORKSPACE/public_html" >> "$GITHUB_OUTPUT"
+          elif [ -f "public/index.html" ]; then
+            echo "rel=public" >> "$GITHUB_OUTPUT"
+            echo "abs=$GITHUB_WORKSPACE/public" >> "$GITHUB_OUTPUT"
+          else
+            echo "rel=." >> "$GITHUB_OUTPUT"
+            echo "abs=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
+          fi
       - name: Check for broken links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: '--no-progress --root-dir . "**/*.html" "**/*.md"'
+          workingDirectory: ${{ steps.root.outputs.rel }}
+          args: --no-progress --root-dir "${{ steps.root.outputs.abs }}" "**/*.html" "**/*.md"
           fail: true
           jobSummary: true
 
@@ -34,19 +48,7 @@ jobs:
     steps:
       - name: Write SEO guardrails
         run: |
-          cat << 'LHEOF' > lighthouserc.json
-          {
-            "ci": {
-              "assert": {
-                "assertions": {
-                  "categories:seo": ["error", {"minScore": 0.9}],
-                  "categories:performance": ["warn", {"minScore": 0.85}],
-                  "categories:accessibility": ["warn", {"minScore": 0.85}]
-                }
-              }
-            }
-          }
-          LHEOF
+          printf '%s\n' '{"ci":{"assert":{"assertions":{"categories:seo":["error",{"minScore":0.9}],"categories:performance":["warn",{"minScore":0.85}],"categories:accessibility":["warn",{"minScore":0.85}]}}}}' > lighthouserc.json
       - name: Run Lighthouse SEO check
         uses: treosh/lighthouse-ci-action@v12
         with:
@@ -55,7 +57,7 @@ jobs:
           uploadArtifacts: true
 
   indexnow:
-    if: inputs.enable_indexnow && secrets.INDEXNOW_KEY != ''
+    if: inputs.enable_indexnow
     runs-on: ubuntu-latest
     steps:
       - name: Submit updated sitemap URLs to IndexNow
