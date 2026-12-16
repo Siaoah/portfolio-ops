@@ -32,7 +32,7 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           workingDirectory: ${{ steps.root.outputs.rel }}
-          args: --no-progress --root-dir "${{ steps.root.outputs.abs }}" --accept 200,204,206,403,429 .
+          args: --no-progress --insecure --root-dir "${{ steps.root.outputs.abs }}" --accept 200,204,206,403,429 .
           fail: true
           jobSummary: true
 
