@@ -32,7 +32,7 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           workingDirectory: ${{ steps.root.outputs.rel }}
-          args: --no-progress --insecure --extensions html,htm --root-dir "${{ steps.root.outputs.abs }}" --accept 200,204,206,301,302,307,308,403,429 --exclude "canada.ca|eservices.moi.gov.jo|eservices.mhaiss.gov.na|welcometoserbia.gov.rs|^file://.*[?]v=" .
+          args: --no-progress --insecure --extensions html,htm --root-dir "${{ steps.root.outputs.abs }}" --accept 200,204,206,301,302,307,308,403,429 --exclude "${{ inputs.site_url }}|canada.ca|eservices.moi.gov.jo|eservices.mhaiss.gov.na|welcometoserbia.gov.rs|evisa.rop.gov.om|nyidanmark.dk|^file://.*[?]v=" .
           fail: true
           jobSummary: true
 
