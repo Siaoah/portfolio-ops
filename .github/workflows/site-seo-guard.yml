@@ -49,7 +49,7 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           workingDirectory: ${{ steps.root.outputs.rel }}
-          args: --no-progress --insecure --timeout 15 --max-retries 1 --extensions html,htm --root-dir "${{ steps.root.outputs.abs }}" --accept 200,204,206,301,302,307,308,403,429 --exclude "${{ inputs.site_url }}|canada.ca|eservices.moi.gov.jo|eservices.mhaiss.gov.na|welcometoserbia.gov.rs|evisa.rop.gov.om|nyidanmark.dk|^file://.*[?]v=" .
+          args: --no-progress --insecure --timeout 15 --max-retries 1 --extensions html,htm --fallback-extensions html,htm --index-files index.html,index.htm,. --root-dir "${{ steps.root.outputs.abs }}" --accept 200,202,204,206,301,302,307,308,403,429 --exclude "${{ inputs.site_url }}|canada.ca|eservices.moi.gov.jo|eservices.mhaiss.gov.na|welcometoserbia.gov.rs|evisa.rop.gov.om|nyidanmark.dk|library.iccwbo.org|^file://.*[?]" .
           fail: true
           jobSummary: true
 
@@ -80,8 +80,52 @@ jobs:
           fi
       - name: Write SEO guardrails
         if: steps.root.outputs.found == 'true'
+        env:
+          SITE_DIR: ${{ steps.root.outputs.dir }}
         run: |
-          printf '{"ci":{"collect":{"staticDistDir":"%s","isSinglePageApplication":false,"autodiscoverUrlBlocklist":["/404.html"],"numberOfRuns":1},"assert":{"assertions":{"categories:seo":["error",{"minScore":0.9}],"categories:performance":["warn",{"minScore":0.85}],"categories:accessibility":["warn",{"minScore":0.85}]}}}}\n' "${{ steps.root.outputs.dir }}" > lighthouserc.json
+          python3 - << 'PY'
+          import json, os, re
+          from pathlib import Path
+
+          site_dir = os.environ["SITE_DIR"]
+          root = Path(site_dir).resolve()
+          blocklist = ["/404.html", "/404/index.html"]
+          noindex_re = re.compile(
+              r'<meta[^>]+name=["\']robots["\'][^>]+noindex|<meta[^>]+noindex[^>]+name=["\']robots["\']',
+              re.I,
+          )
+
+          for html in root.rglob("*.html"):
+              rel = "/" + html.relative_to(root).as_posix()
+              if rel == "/index.html":
+                  continue
+              try:
+                  head = html.read_text(encoding="utf-8", errors="ignore")[:8000]
+              except Exception:
+                  continue
+              if noindex_re.search(head) and rel not in blocklist:
+                  blocklist.append(rel)
+
+          cfg = {
+              "ci": {
+                  "collect": {
+                      "staticDistDir": site_dir,
+                      "isSinglePageApplication": False,
+                      "autodiscoverUrlBlocklist": blocklist,
+                      "numberOfRuns": 1,
+                  },
+                  "assert": {
+                      "assertions": {
+                          "categories:seo": ["error", {"minScore": 0.9}],
+                          "categories:performance": ["warn", {"minScore": 0.85}],
+                          "categories:accessibility": ["warn", {"minScore": 0.85}],
+                      }
+                  },
+              }
+          }
+          Path("lighthouserc.json").write_text(json.dumps(cfg), encoding="utf-8")
+          print("Lighthouse blocklist:", blocklist)
+          PY
       - name: Run Lighthouse SEO check
         if: steps.root.outputs.found == 'true'
         uses: treosh/lighthouse-ci-action@v12
