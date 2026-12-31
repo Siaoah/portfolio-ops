@@ -49,7 +49,7 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           workingDirectory: ${{ steps.root.outputs.rel }}
-          args: --no-progress --insecure --timeout 25 --max-retries 2 --extensions html,htm --fallback-extensions html,htm --index-files index.html,index.htm,. --root-dir "${{ steps.root.outputs.abs }}" --accept 200,202,203,204,206,301,302,307,308,403,429 --exclude "${{ inputs.site_url }}|canada.ca|eservices.moi.gov.jo|eservices.mhaiss.gov.na|welcometoserbia.gov.rs|evisa.rop.gov.om|nyidanmark.dk|library.iccwbo.org|fda.gov|mofcom.gov.cn|embrapa.br|hawaii.edu|ceylontea.gov.lk|srilankateaboard.lk|iset-pi.ge|kashmirmarathon.jk.gov.in|nync.yn.gov.cn|junshan.gov.cn|yueyang.gov.cn|afa.gov.tw|tbrs.gov.tw|arc.agric.za|kenyanews.go.ke|teacoffee.gov.np|^file://.*[?]" .
+          args: --no-progress --insecure --timeout 25 --max-retries 2 --extensions html,htm --fallback-extensions html,htm --index-files index.html,index.htm,. --root-dir "${{ steps.root.outputs.abs }}" --accept 200,202,203,204,206,301,302,307,308,403,429 --exclude "${{ inputs.site_url }}|canada.ca|eservices.moi.gov.jo|eservices.mhaiss.gov.na|welcometoserbia.gov.rs|evisa.rop.gov.om|nyidanmark.dk|library.iccwbo.org|fda.gov|ich.unesco.org|mofcom.gov.cn|embrapa.br|hawaii.edu|ceylontea.gov.lk|srilankateaboard.lk|iset-pi.ge|kashmirmarathon.jk.gov.in|nync.yn.gov.cn|junshan.gov.cn|yueyang.gov.cn|afa.gov.tw|tbrs.gov.tw|arc.agric.za|kenyanews.go.ke|teacoffee.gov.np|^file://.*[?]" .
           fail: true
           jobSummary: true
 
