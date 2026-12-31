@@ -25,8 +25,25 @@ jobs:
       - name: Detect site root
         id: root
         run: |
-          FOUND=$(find . -maxdepth 3 -name "index.html" -not -path "*/node_modules/*" -not -path "*/.git/*" | head -n 1)
-          if [ -z "$FOUND" ]; then echo "found=false" >> "$GITHUB_OUTPUT"; else REL=$(dirname "$FOUND"); echo "found=true" >> "$GITHUB_OUTPUT"; echo "rel=$REL" >> "$GITHUB_OUTPUT"; echo "abs=$(cd "$REL" && pwd)" >> "$GITHUB_OUTPUT"; fi
+          if [ -f "./index.html" ]; then
+            REL="."
+          elif [ -f "./public/index.html" ]; then
+            REL="./public"
+          elif [ -f "./public_html/index.html" ]; then
+            REL="./public_html"
+          elif [ -f "./dist/index.html" ]; then
+            REL="./dist"
+          else
+            FOUND=$(find . -maxdepth 3 -name "index.html" -not -path "*/node_modules/*" -not -path "*/.git/*" -not -path "*/archive/*" -not -path "*backup*" | sort | head -n 1)
+            REL=$( [ -n "$FOUND" ] && dirname "$FOUND" || echo "" )
+          fi
+          if [ -z "$REL" ]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "rel=$REL" >> "$GITHUB_OUTPUT"
+            echo "abs=$(cd "$REL" && pwd)" >> "$GITHUB_OUTPUT"
+          fi
       - name: Check for broken links
         if: steps.root.outputs.found == 'true'
         uses: lycheeverse/lychee-action@v2
@@ -43,8 +60,24 @@ jobs:
       - name: Detect site root
         id: root
         run: |
-          FOUND=$(find . -maxdepth 3 -name "index.html" -not -path "*/node_modules/*" -not -path "*/.git/*" | head -n 1)
-          if [ -z "$FOUND" ]; then echo "found=false" >> "$GITHUB_OUTPUT"; else echo "found=true" >> "$GITHUB_OUTPUT"; echo "dir=$(dirname "$FOUND")" >> "$GITHUB_OUTPUT"; fi
+          if [ -f "./index.html" ]; then
+            REL="."
+          elif [ -f "./public/index.html" ]; then
+            REL="./public"
+          elif [ -f "./public_html/index.html" ]; then
+            REL="./public_html"
+          elif [ -f "./dist/index.html" ]; then
+            REL="./dist"
+          else
+            FOUND=$(find . -maxdepth 3 -name "index.html" -not -path "*/node_modules/*" -not -path "*/.git/*" -not -path "*/archive/*" -not -path "*backup*" | sort | head -n 1)
+            REL=$( [ -n "$FOUND" ] && dirname "$FOUND" || echo "" )
+          fi
+          if [ -z "$REL" ]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "dir=$REL" >> "$GITHUB_OUTPUT"
+          fi
       - name: Write SEO guardrails
         if: steps.root.outputs.found == 'true'
         run: |
